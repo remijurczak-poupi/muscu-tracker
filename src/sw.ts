@@ -8,10 +8,10 @@ precacheAndRoute(self.__WB_MANIFEST)
 
 // injectManifest ne l'ajoute pas automatiquement (contrairement à generateSW) : sans ça, le nouveau
 // SW reste bloqué en "waiting" tant que l'onglet/PWA n'est jamais complètement fermé, et le téléphone
-// continue de servir l'ancien bundle — donc la bannière de notifications n'apparaît jamais.
-self.addEventListener('message', (event) => {
-  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting()
-})
+// continue de servir l'ancien bundle. Un skipWaiting conditionné à un message du client (envoyé par
+// le script d'auto-update) s'est révélé peu fiable en pratique (SW resté "waiting" malgré plusieurs
+// rechargements) : on force l'activation immédiate à chaque nouvelle version, sans condition.
+self.skipWaiting()
 clientsClaim()
 
 self.addEventListener('push', (event) => {
