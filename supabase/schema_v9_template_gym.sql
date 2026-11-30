@@ -12,10 +12,5 @@ update session_templates
 set gym_id = (select id from gyms where name = 'Wellness' limit 1)
 where gym_id is null;
 
--- ATTENTION : bug qui vient d'être corrigé (démarrer depuis un template ne proposait aucune salle),
--- donc les séances récentes sans salle sont très probablement concernées. Mais si tu as aussi des
--- séances volontairement sans salle (entraînement à la maison, etc.), NE PAS lancer ce bloc tel quel :
--- adapte-le (par ex. "and started_at > '2026-11-28'") pour ne viser que les séances à corriger.
--- update workout_sessions
--- set gym_id = (select id from gyms where name = 'Wellness' limit 1)
--- where gym_id is null;
+-- La séance du 2026-11-30 démarrée depuis le template "Wellness - Dos/Pec/Tri" sans salle (le bug
+-- corrigé ci-dessus) a été rattachée à Wellness directement en base, après vérification de ses séries.
