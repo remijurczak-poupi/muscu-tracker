@@ -69,6 +69,16 @@ export function useActiveSession() {
     })()
   }
 
+  const setGym = async (gymId: string | null) => {
+    if (!session) return
+    setSession({ ...session, gym_id: gymId })
+    if (isPending('workout_sessions', session.id)) {
+      updatePendingInsert('workout_sessions', session.id, { gym_id: gymId })
+      return
+    }
+    await supabase.from('workout_sessions').update({ gym_id: gymId }).eq('id', session.id)
+  }
+
   const endSession = async () => {
     if (!session) return
     void cancelRestAlerts(session.id)
@@ -96,5 +106,5 @@ export function useActiveSession() {
     await refresh()
   }
 
-  return { session, loading, startSession, endSession, cancelSession, refresh }
+  return { session, loading, startSession, setGym, endSession, cancelSession, refresh }
 }

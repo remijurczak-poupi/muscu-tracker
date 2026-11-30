@@ -57,6 +57,7 @@ export type SessionTemplate = {
   user_id: string
   name: string
   exercise_ids: string[]
+  gym_id: string | null
   created_at: string
 }
 

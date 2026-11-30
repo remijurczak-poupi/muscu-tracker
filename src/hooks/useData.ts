@@ -369,10 +369,12 @@ export function useTemplates() {
     refresh()
   }, [refresh])
 
-  const addTemplate = async (name: string, exerciseIds: string[]) => {
+  const addTemplate = async (name: string, exerciseIds: string[], gymId: string | null) => {
     const userId = authSession?.user.id
     if (!userId) return
-    await supabase.from('session_templates').insert({ name, exercise_ids: exerciseIds, user_id: userId })
+    await supabase
+      .from('session_templates')
+      .insert({ name, exercise_ids: exerciseIds, gym_id: gymId, user_id: userId })
     await refresh()
   }
 

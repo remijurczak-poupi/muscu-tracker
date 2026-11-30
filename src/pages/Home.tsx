@@ -23,7 +23,7 @@ function tabClass(active: boolean): string {
 
 export default function Home() {
   const [mode, setMode] = useState<'muscu' | 'sport'>('muscu')
-  const { session, loading: sessionLoading, startSession, endSession, cancelSession } = useActiveSession()
+  const { session, loading: sessionLoading, startSession, setGym, endSession, cancelSession } = useActiveSession()
   const { gyms, addGym } = useGyms()
   const { exercises, addExercise } = useExercises()
   const { templates, addTemplate } = useTemplates()
@@ -38,6 +38,11 @@ export default function Home() {
     const fromSets = sets.map((s) => s.exercise_id)
     return Array.from(new Set([...fromSets, ...sessionExerciseIds]))
   }, [sets, sessionExerciseIds])
+
+  const templatesForSelectedGym = useMemo(
+    () => templates.filter((t) => t.gym_id === selectedGym),
+    [templates, selectedGym],
+  )
 
   const lastSetAt = useMemo(() => {
     if (sets.length === 0) return null
@@ -119,11 +124,14 @@ export default function Home() {
               {starting ? 'Démarrage…' : 'Démarrer la séance'}
             </button>
 
-            {templates.length > 0 && (
+            {selectedGym && templatesForSelectedGym.length === 0 && templates.length > 0 && (
+              <p className="mt-4 text-xs text-slate-500">Aucun template pour cette salle.</p>
+            )}
+            {selectedGym && templatesForSelectedGym.length > 0 && (
               <div className="mt-5">
                 <p className="mb-1.5 text-xs text-slate-400">Ou depuis un template</p>
                 <div className="flex flex-col gap-1.5">
-                  {templates.map((t) => (
+                  {templatesForSelectedGym.map((t) => (
                     <button
                       key={t.id}
                       type="button"
@@ -172,15 +180,28 @@ export default function Home() {
               <div>
                 <h1 className="text-lg font-bold text-white">Séance en cours</h1>
                 <p className="text-xs text-slate-500">
-                  {gym ? `${gym.name} · ` : ''}
                   Durée totale : <span className="tabular-nums">{formatDuration(totalElapsed)}</span>
                 </p>
+                <select
+                  value={session.gym_id ?? ''}
+                  onChange={(e) => void setGym(e.target.value || null)}
+                  className={`mt-0.5 rounded-md border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-xs ${
+                    gym ? 'text-slate-400' : 'text-amber-400'
+                  }`}
+                >
+                  <option value="">Choisir une salle…</option>
+                  {gyms.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
                 {exerciseIdsInSession.length > 0 && (
                   <button
                     type="button"
                     onClick={async () => {
                       const name = window.prompt('Nom du template ?')
-                      if (name && name.trim()) await addTemplate(name.trim(), exerciseIdsInSession)
+                      if (name && name.trim()) await addTemplate(name.trim(), exerciseIdsInSession, session.gym_id)
                     }}
                     className="mt-0.5 text-xs text-indigo-400 underline"
                   >

@@ -129,16 +129,18 @@ function SessionCard({
           {isOpen ? '▲' : '▼'}
         </button>
       </div>
-      {isOpen && <SessionDetail sessionId={s.id} exercises={exercises} />}
+      {isOpen && <SessionDetail sessionId={s.id} gymId={s.gym_id} exercises={exercises} />}
     </div>
   )
 }
 
 function SessionDetail({
   sessionId,
+  gymId,
   exercises,
 }: {
   sessionId: string
+  gymId: string | null
   exercises: { id: string; name: string }[]
 }) {
   const { sets, loading, removeSet, updateSet } = useSessionSets(sessionId)
@@ -161,7 +163,7 @@ function SessionDetail({
         type="button"
         onClick={async () => {
           const name = window.prompt('Nom du template ?')
-          if (name && name.trim()) await addTemplate(name.trim(), Array.from(byExercise.keys()))
+          if (name && name.trim()) await addTemplate(name.trim(), Array.from(byExercise.keys()), gymId)
         }}
         className="self-start text-xs text-indigo-400 underline"
       >
